@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Juego – Tema 2: Valores y Derechos Humanos</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;900&family=Fredoka+One&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green:    #2E7D32;
+    --green-l:  #66BB6A;
+    --pink:     #E91E8C;
+    --pink-l:   #FCE4EC;
+    --blue:     #1A237E;
+    --blue-l:   #E8EAF6;
+    --orange:   #E65100;
+    --orange-l: #FFF3E0;
+    --bg:       #F0F7F0;
+    --card:     #FFFFFF;
+    --text:     #1B1B2F;
+    --shadow:   0 4px 20px rgba(0,0,0,0.12);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--bg);
+    min-height: 100vh;
+    color: var(--text);
+    background-image:
+      radial-gradient(circle at 10% 20%, rgba(102,187,106,0.15) 0%, transparent 50%),
+      radial-gradient(circle at 90% 80%, rgba(233,30,140,0.08) 0%, transparent 50%);
+  }
+
+  header {
+    background: var(--green);
+    color: white;
+    text-align: center;
+    padding: 1.4rem 1rem 1rem;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute;
+    top: -30px; right: -30px;
+    width: 130px; height: 130px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.07);
+  }
+  header h1 { font-family: 'Fredoka One', cursive; font-size: 2rem; letter-spacing: 1px; }
+  header p  { font-size: .9rem; opacity: .85; margin-top: .3rem; }
+
+  /* ── MODE SELECTOR ────────────────────────────── */
+  #mode-screen {
+    max-width: 760px;
+    margin: 2.5rem auto;
+    padding: 0 1rem;
+  }
+  .mode-title {
+    text-align: center;
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.6rem;
+    color: var(--green);
+    margin-bottom: 1.4rem;
+  }
+  .modes {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1.2rem;
+  }
+  .mode-card {
+    background: white;
+    border-radius: 18px;
+    padding: 1.8rem 1.2rem;
+    text-align: center;
+    cursor: pointer;
+    border: 3px solid transparent;
+    box-shadow: var(--shadow);
+    transition: transform .2s, border-color .2s, box-shadow .2s;
+  }
+  .mode-card:hover { transform: translateY(-4px); box-shadow: 0 8px 28px rgba(0,0,0,0.16); }
+  .mode-card.green  { border-color: var(--green); }
+  .mode-card.pink   { border-color: var(--pink); }
+  .mode-card.blue   { border-color: var(--blue); }
+  .mode-card.orange { border-color: var(--orange); }
+  .mode-icon { font-size: 2.6rem; margin-bottom: .7rem; }
+  .mode-name { font-family: 'Fredoka One', cursive; font-size: 1.2rem; margin-bottom: .4rem; }
+  .mode-desc { font-size: .82rem; color: #666; }
+
+  /* ── GAME AREA ────────────────────────────────── */
+  #game-area { display: none; max-width: 760px; margin: 0 auto; padding: 1.2rem 1rem 3rem; }
+
+  .top-bar {
+    display: flex; align-items: center; gap: .8rem;
+    margin-bottom: 1.4rem;
+  }
+  #back-btn {
+    background: white; border: 2px solid var(--green); color: var(--green);
+    border-radius: 50px; padding: .4rem 1rem; font-size: .85rem;
+    font-family: 'Nunito', sans-serif; font-weight: 700;
+    cursor: pointer; transition: all .2s;
+  }
+  #back-btn:hover { background: var(--green); color: white; }
+  .progress-wrap { flex: 1; background: #e0e0e0; border-radius: 20px; height: 12px; overflow: hidden; }
+  .progress-bar  { height: 100%; border-radius: 20px; background: var(--green-l); transition: width .4s; }
+  #score-display { font-weight: 900; color: var(--green); font-size: 1rem; white-space: nowrap; }
+
+  /* ── QUESTION CARD ────────────────────────────── */
+  .q-card {
+    background: white;
+    border-radius: 20px;
+    padding: 2rem;
+    box-shadow: var(--shadow);
+    animation: slideUp .35s ease;
+  }
+  @keyframes slideUp {
+    from { opacity:0; transform: translateY(24px); }
+    to   { opacity:1; transform: translateY(0); }
+  }
+  .q-badge {
+    display: inline-block;
+    background: var(--green);
+    color: white;
+    border-radius: 50px;
+    padding: .25rem .9rem;
+    font-size: .78rem;
+    font-weight: 700;
+    margin-bottom: .9rem;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+  }
+  .q-text { font-size: 1.15rem; font-weight: 700; line-height: 1.5; margin-bottom: 1.5rem; }
+
+  .options { display: grid; gap: .75rem; }
+  .opt {
+    background: #f5f5f5;
+    border: 2px solid #e0e0e0;
+    border-radius: 14px;
+    padding: .9rem 1.1rem;
+    font-family: 'Nunito', sans-serif;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: left;
+    transition: all .18s;
+    display: flex; align-items: center; gap: .7rem;
+  }
+  .opt:hover:not(:disabled) { background: var(--blue-l); border-color: var(--blue); transform: translateX(4px); }
+  .opt .opt-icon { font-size: 1.1rem; }
+  .opt.correct  { background: #E8F5E9; border-color: #4CAF50; color: #1B5E20; }
+  .opt.wrong    { background: #FFEBEE; border-color: #EF5350; color: #B71C1C; }
+  .opt:disabled { cursor: default; }
+
+  .feedback-box {
+    margin-top: 1.2rem;
+    padding: 1rem 1.2rem;
+    border-radius: 14px;
+    font-weight: 600;
+    font-size: .95rem;
+    line-height: 1.5;
+    animation: fadeIn .3s ease;
+  }
+  @keyframes fadeIn { from {opacity:0} to {opacity:1} }
+  .feedback-box.ok    { background: #E8F5E9; border-left: 5px solid #4CAF50; color: #1B5E20; }
+  .feedback-box.fail  { background: #FFEBEE; border-left: 5px solid #EF5350; color: #B71C1C; }
+
+  #next-btn {
+    display: none;
+    margin-top: 1.2rem;
+    width: 100%;
+    background: var(--green);
+    color: white;
+    border: none;
+    border-radius: 14px;
+    padding: .9rem;
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.1rem;
+    cursor: pointer;
+    letter-spacing: .5px;
+    transition: background .2s, transform .1s;
+  }
+  #next-btn:hover { background: #1B5E20; transform: scale(1.01); }
+
+  /* ── FILL-IN-THE-BLANK ───────────────────────── */
+  .fill-input {
+    width: 100%;
+    border: 2px solid #bbb;
+    border-radius: 12px;
+    padding: .8rem 1rem;
+    font-size: 1rem;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 600;
+    margin-bottom: .8rem;
+    transition: border-color .2s;
+  }
+  .fill-input:focus { outline: none; border-color: var(--green); }
+  #check-fill-btn {
+    background: var(--blue);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    padding: .7rem 1.6rem;
+    font-family: 'Fredoka One', cursive;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: background .2s;
+  }
+  #check-fill-btn:hover { background: var(--blue); opacity: .85; }
+
+  /* ── TRUE / FALSE ────────────────────────────── */
+  .tf-btns { display: flex; gap: 1rem; }
+  .tf-btn {
+    flex: 1;
+    padding: 1rem;
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.3rem;
+    border: 3px solid;
+    border-radius: 16px;
+    cursor: pointer;
+    transition: all .2s;
+  }
+  .tf-btn.true-btn  { background: #E8F5E9; border-color: #4CAF50; color: #1B5E20; }
+  .tf-btn.false-btn { background: #FFEBEE; border-color: #EF5350; color: #B71C1C; }
+  .tf-btn:hover:not(:disabled) { transform: scale(1.04); box-shadow: 0 4px 14px rgba(0,0,0,0.15); }
+  .tf-btn:disabled { opacity: .6; cursor: default; }
+
+  /* ── MATCH ───────────────────────────────────── */
+  .match-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: .6rem;
+  }
+  .match-col-title {
+    font-weight: 900;
+    font-size: .8rem;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    color: #888;
+    margin-bottom: .4rem;
+    text-align: center;
+  }
+  .match-item {
+    background: #f5f5f5;
+    border: 2px solid #ddd;
+    border-radius: 12px;
+    padding: .7rem .9rem;
+    text-align: center;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: .9rem;
+    transition: all .2s;
+    min-height: 54px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .match-item:hover { background: var(--blue-l); border-color: var(--blue); }
+  .match-item.selected { background: var(--blue-l); border-color: var(--blue); box-shadow: 0 0 0 3px rgba(26,35,126,.2); }
+  .match-item.matched-ok   { background: #E8F5E9; border-color: #4CAF50; cursor: default; }
+  .match-item.matched-fail { background: #FFEBEE; border-color: #EF5350; }
+  .match-instructions { font-size: .82rem; color: #777; margin-bottom: .8rem; text-align: center; }
+
+  /* ── RESULTS ─────────────────────────────────── */
+  #result-screen { display: none; max-width: 600px; margin: 2rem auto; padding: 1rem; text-align: center; }
+  .result-card {
+    background: white; border-radius: 24px;
+    padding: 2.5rem 2rem; box-shadow: var(--shadow);
+  }
+  .result-emoji { font-size: 4rem; margin-bottom: 1rem; }
+  .result-title { font-family: 'Fredoka One', cursive; font-size: 2rem; margin-bottom: .5rem; }
+  .result-score { font-size: 3.5rem; font-weight: 900; color: var(--green); margin: .5rem 0; }
+  .result-msg   { color: #666; margin-bottom: 1.5rem; }
+  .result-btns  { display: flex; gap: .8rem; justify-content: center; flex-wrap: wrap; }
+  .res-btn {
+    padding: .75rem 1.6rem;
+    border-radius: 50px;
+    border: none;
+    font-family: 'Fredoka One', cursive;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: transform .15s, box-shadow .15s;
+  }
+  .res-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
+  .res-btn.primary { background: var(--green); color: white; }
+  .res-btn.secondary { background: white; color: var(--green); border: 2px solid var(--green); }
+
+  /* ── TIMELINE MODE ───────────────────────────── */
+  .timeline-items { display: flex; flex-direction: column; gap: .6rem; }
+  .tl-item {
+    display: flex; align-items: center; gap: .8rem;
+    background: #f5f5f5;
+    border: 2px solid #ddd;
+    border-radius: 12px;
+    padding: .7rem 1rem;
+    cursor: grab;
+    font-weight: 600;
+    transition: all .2s;
+    user-select: none;
+  }
+  .tl-item:hover  { background: var(--blue-l); border-color: var(--blue); }
+  .tl-item.dragging { opacity: .5; }
+  .tl-handle { font-size: 1.2rem; color: #aaa; }
+  .check-tl-btn {
+    margin-top: 1rem;
+    background: var(--orange);
+    color: white; border: none;
+    border-radius: 12px;
+    padding: .75rem 1.6rem;
+    font-family: 'Fredoka One', cursive;
+    font-size: 1rem;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🏛️ Juego – Tema 2: Valores</h1>
+  <p>Derechos Humanos y Ciudadanía</p>
+</header>
+
+<!-- MODE SELECTOR -->
+<div id="mode-screen">
+  <p class="mode-title">¿Cómo quieres estudiar?</p>
+  <div class="modes">
+    <div class="mode-card green" onclick="startMode('quiz')">
+      <div class="mode-icon">🧠</div>
+      <div class="mode-name">Test de opción múltiple</div>
+      <div class="mode-desc">20 preguntas con 4 opciones. ¡A ver cuánto sabes!</div>
+    </div>
+    <div class="mode-card pink" onclick="startMode('truefalse')">
+      <div class="mode-icon">✅</div>
+      <div class="mode-name">Verdadero o Falso</div>
+      <div class="mode-desc">Decide si cada afirmación es correcta o no.</div>
+    </div>
+    <div class="mode-card blue" onclick="startMode('fill')">
+      <div class="mode-icon">✏️</div>
+      <div class="mode-name">Completa la frase</div>
+      <div class="mode-desc">Escribe la palabra clave que falta en cada oración.</div>
+    </div>
+    <div class="mode-card orange" onclick="startMode('match')">
+      <div class="mode-icon">🔗</div>
+      <div class="mode-name">Une con flechas</div>
+      <div class="mode-desc">Relaciona conceptos con sus definiciones.</div>
+    </div>
+  </div>
+</div>
+
+<!-- GAME AREA -->
+<div id="game-area">
+  <div class="top-bar">
+    <button id="back-btn" onclick="goHome()">← Inicio</button>
+    <div class="progress-wrap"><div class="progress-bar" id="progress-bar"></div></div>
+    <div id="score-display">⭐ 0</div>
+  </div>
+  <div id="question-container"></div>
+</div>
+
+<!-- RESULT SCREEN -->
+<div id="result-screen">
+  <div class="result-card">
+    <div class="result-emoji" id="res-emoji">🎉</div>
+    <div class="result-title" id="res-title">¡Bien hecho!</div>
+    <div class="result-score" id="res-score">10/20</div>
+    <div class="result-msg" id="res-msg">Sigue practicando para mejorar.</div>
+    <div class="result-btns">
+      <button class="res-btn primary" onclick="restartMode()">🔄 Repetir</button>
+      <button class="res-btn secondary" onclick="goHome()">🏠 Inicio</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════
+//  DATA
+// ══════════════════════════════════════════════════════
+const quizData = [
+  { q:"¿De qué derivan los derechos humanos?", opts:["De las leyes de cada país","De la dignidad del ser humano","De la Constitución europea","Del Parlamento mundial"], ans:1, tip:"Los derechos humanos están por encima de cualquier ley porque nacen de la dignidad intrínseca del ser humano." },
+  { q:"¿En qué año aprobó la ONU la Declaración Universal de Derechos Humanos?", opts:["1789","1945","1948","1959"], ans:2, tip:"En 1948, gracias al trabajo de René Cassin y Eleanor Roosevelt, la ONU aprobó la Declaración Universal de Derechos Humanos." },
+  { q:"¿Qué defienden los derechos de primera generación?", opts:["La igualdad","La solidaridad","La libertad","El medio ambiente"], ans:2, tip:"Los derechos de 1.ª generación (desde el s. XVIII) defienden la LIBERTAD y reconocen la capacidad de actuar y decidir." },
+  { q:"¿Qué fue la Convención sobre los Derechos del Niño?", opts:["Una ley española de 1978","Un tratado de la ONU de 1989 que obliga a los países firmantes","Una declaración de 1948 no vinculante","Un acuerdo europeo de 2000"], ans:1, tip:"La Convención (1989) es un tratado internacional que, a diferencia de la Declaración, obliga jurídicamente a los países firmantes." },
+  { q:"¿Qué artículo de la Convención del Niño recoge el derecho a la educación?", opts:["Artículo 1","Artículo 15","Artículo 28","Artículo 54"], ans:2, tip:"El artículo 28 establece el derecho a la educación como de obligado cumplimiento." },
+  { q:"¿Cómo se llaman las reuniones anuales de la ONU sobre el cambio climático?", opts:["ODS","COP","UNESCO","ONG"], ans:1, tip:"COP significa 'Conferencia de las Partes'. Reúne a representantes de 197 países para fijar objetivos climáticos." },
+  { q:"Olympe de Gouges es conocida por:", opts:["Fundar la ONU en 1945","Escribir la Declaración de los Derechos de la Mujer en 1791","Presidir la primera COP","Aprobar la Convención del Niño"], ans:1, tip:"En 1791 proclamó la Declaración de los Derechos de la Mujer y la Ciudadana y se mostró a favor de la abolición de la esclavitud." },
+  { q:"¿Qué son los derechos de segunda generación?", opts:["Derechos que defienden la libertad individual","Derechos que garantizan acceso a bienes y oportunidades (igualdad)","Derechos sobre el medioambiente","Derechos de los animales"], ans:1, tip:"Los derechos de 2.ª generación (desde principios del s. XX) defienden la IGUALDAD y garantizan el acceso a bienes y oportunidades." },
+  { q:"¿Qué es el 'estado de bienestar'?", opts:["Un país sin impuestos","Sistema que mejora condiciones socioeconómicas y promueve la igualdad de oportunidades","El gobierno de un país rico","Un tipo de democracia directa"], ans:1, tip:"El estado de bienestar interviene para mejorar las condiciones de la población: sanidad, educación, prestaciones por desempleo, etc." },
+  { q:"¿Cuál es la diferencia entre impuestos directos e indirectos?", opts:["Los directos son voluntarios y los indirectos obligatorios","Los directos gravan la capacidad económica del contribuyente; los indirectos, los productos consumidos","Los directos los pagan las empresas; los indirectos, los particulares","No existe diferencia real"], ans:1, tip:"Ejemplo: El IRPF es directo (grava tu renta). El IVA es indirecto (grava los productos que compras)." },
+  { q:"¿En qué año se fundó la ONU?", opts:["1789","1918","1945","1948"], ans:2, tip:"La ONU se fundó en 1945 como respuesta a la crueldad de la Segunda Guerra Mundial, para mantener la paz y seguridad internacional." },
+  { q:"El movimiento feminista busca principalmente:", opts:["La superioridad de la mujer sobre el hombre","Equiparar las oportunidades y derechos entre hombres y mujeres","Eliminar el voto masculino","Separar los roles de género"], ans:1, tip:"El feminismo defiende la IGUALDAD de oportunidades y derechos entre hombres y mujeres, no la superioridad de ningún género." },
+  { q:"¿Qué reivindicaba la primera ola del feminismo?", opts:["El voto femenino","Erradicar la violencia de género","La dignidad de las mujeres y la igualdad de derechos","La libertad de identidad sexual"], ans:2, tip:"La 1.ª ola (mitad s. XVIII) reivindicaba la dignidad de las mujeres y la igualdad de derechos. Figuras clave: Mary Wollstonecraft, Olympe de Gouges." },
+  { q:"¿Qué reivindicaba la cuarta ola del feminismo?", opts:["El derecho al voto","Erradicar la violencia de género y la brecha salarial","La igualdad ante la ley","La libertad de identidad sexual"], ans:1, tip:"La 4.ª ola (desde mediados del s. XX hasta hoy) busca erradicar la violencia de género y la brecha salarial. Figura clave: Rosa María Rodríguez Magda." },
+  { q:"El respeto a la diversidad implica:", opts:["Solo aceptar diferencias culturales","Tolerancia, empatía, solidaridad y evitar estereotipos","Ignorar las diferencias entre personas","Imponer una cultura dominante"], ans:1, tip:"Respetar la diversidad implica valores como la tolerancia, la empatía y la solidaridad, y evita que proliferen ideas basadas en prejuicios." },
+  { q:"¿Qué organización defiende el pluralismo cultural en su Declaración Universal?", opts:["ONU","OMS","UNESCO","Amnistía Internacional"], ans:2, tip:"La UNESCO (Organización de la ONU para la Educación, Ciencia y Cultura) defiende la diversidad cultural y el diálogo intercultural." },
+  { q:"¿Qué función tiene la Hacienda o Agencia Tributaria?", opts:["Repartir dinero a los ciudadanos","Recaudar impuestos y hacerlos llegar a las arcas del Estado","Controlar las fronteras","Gestionar el ejército"], ans:1, tip:"La Hacienda es parte de la Administración pública. Su función principal es recaudar fondos y hacerlos llegar al Estado." },
+  { q:"¿Cuántos artículos tiene la Convención sobre los Derechos del Niño?", opts:["28","30","48","54"], ans:3, tip:"La Convención sobre los Derechos del Niño está compuesta por 54 artículos que reconocen derechos como la salud, educación, alimentación y libertad de expresión." },
+  { q:"¿Qué son los derechos de tercera generación?", opts:["Derechos de libertad individual","Derechos de igualdad económica","Derechos de solidaridad ante problemas globales como el medioambiente","Derechos de los niños"], ans:2, tip:"Los derechos de 3.ª generación (desde fin del s. XX) defienden la SOLIDARIDAD y promueven la empatía ante preocupaciones globales." },
+  { q:"¿Qué figura clave estuvo detrás de la aprobación de la Declaración Universal de DD. HH. en 1948?", opts:["Olympe de Gouges y Mary Wollstonecraft","René Cassin y Eleanor Roosevelt","Simone de Beauvoir y Betty Friedan","Lucretia Mott y Elizabeth Cady Stanton"], ans:1, tip:"René Cassin (jurista francés) y Eleanor Roosevelt (presidenta de la comisión de la ONU) lideraron la redacción y aprobación de la Declaración Universal en 1948." },
+];
+
+const tfData = [
+  { stmt:"La Declaración Universal de Derechos Humanos fue aprobada en 1945.", ans:false, tip:"Se aprobó en 1948. En 1945 se fundó la ONU." },
+  { stmt:"Los derechos humanos son solo para los ciudadanos de países democráticos.", ans:false, tip:"Son UNIVERSALES: todos los países están obligados a reconocerlos y respetarlos, independientemente de su sistema político." },
+  { stmt:"La Convención sobre los Derechos del Niño obliga jurídicamente a los países que la firman.", ans:true, tip:"Correcto. A diferencia de una simple declaración, la Convención obliga a los firmantes a cumplir sus artículos." },
+  { stmt:"El feminismo defiende la superioridad de la mujer sobre el hombre.", ans:false, tip:"El feminismo defiende la IGUALDAD de oportunidades y derechos entre hombres y mujeres, no la superioridad de ningún género." },
+  { stmt:"Olympe de Gouges proclamó la Declaración de los Derechos de la Mujer y la Ciudadana en 1791.", ans:true, tip:"Correcto. En 1791, durante la Revolución Francesa, proclamó este documento pionero y apoyó la abolición de la esclavitud." },
+  { stmt:"Los impuestos indirectos gravan directamente la capacidad económica del contribuyente.", ans:false, tip:"Los impuestos DIRECTOS son los que gravan la capacidad económica (ej: IRPF). Los indirectos gravan los productos (ej: IVA)." },
+  { stmt:"La COP es una reunión anual de la ONU sobre el clima con casi 200 países.", ans:true, tip:"Correcto. La COP (Conferencia de las Partes) reúne a representantes de 197 países para fijar objetivos contra el cambio climático." },
+  { stmt:"Los derechos de segunda generación defienden la libertad individual.", ans:false, tip:"Los de 1.ª generación defienden la LIBERTAD. Los de 2.ª generación defienden la IGUALDAD (acceso a bienes y oportunidades)." },
+  { stmt:"La educación ayuda a reducir las diferencias económicas y sociales.", ans:true, tip:"Correcto. El artículo 28 de la Convención del Niño recoge que la educación busca reducir diferencias y preparar para una vida digna." },
+  { stmt:"La Hacienda es un banco privado que gestiona el dinero de los ciudadanos.", ans:false, tip:"La Hacienda o Agencia Tributaria es parte de la Administración PÚBLICA. Su función es recaudar impuestos para el Estado." },
+  { stmt:"El respeto a la identidad sexual es parte del respeto a la diversidad.", ans:true, tip:"Correcto. La identidad sexual amplía el concepto de diversidad y exige que nadie sufra discriminación por su sexo, género u orientación." },
+  { stmt:"La primera ola feminista surgió a mediados del siglo XIX.", ans:false, tip:"La primera ola surge a MITAD DEL SIGLO XVIII. La segunda ola va desde mediados del s. XIX hasta mediados del s. XX." },
+];
+
+const fillData = [
+  { sentence:"Los derechos humanos son ___ (hay que cumplirlos siempre) y ___ (son para todos los seres humanos).", blanks:["fundamentales","universales"], tip:"Estas dos características hacen que los derechos humanos estén por encima de las leyes nacionales." },
+  { sentence:"La ___ es la organización que en 1948 aprobó la Declaración Universal de Derechos Humanos.", blanks:["ONU"], tip:"ONU = Organización de Naciones Unidas, fundada en 1945." },
+  { sentence:"El artículo ___ de la Convención del Niño recoge el derecho a la educación.", blanks:["28"], tip:"El artículo 28 establece el derecho a la educación como de obligado cumplimiento." },
+  { sentence:"El ___ es el movimiento que defiende la igualdad de oportunidades entre hombres y mujeres.", blanks:["feminismo"], tip:"El feminismo es un movimiento social y político que busca equiparar derechos y oportunidades entre géneros." },
+  { sentence:"Los impuestos ___ gravan la capacidad económica del contribuyente; los ___ gravan los productos.", blanks:["directos","indirectos"], tip:"Ejemplo de directo: IRPF. Ejemplo de indirecto: IVA." },
+  { sentence:"La ___ (Organización de la ONU para Educación, Ciencia y Cultura) defiende la diversidad cultural.", blanks:["UNESCO"], tip:"La UNESCO subraya la importancia del pluralismo cultural en su Declaración Universal sobre diversidad cultural." },
+  { sentence:"La COP son las Conferencias de las ___ , reuniones anuales de la ONU sobre el cambio climático.", blanks:["Partes"], tip:"COP = Conferencia de las Partes. Se realizan anualmente con representantes de casi 200 países." },
+  { sentence:"Los derechos de ___ generación defienden la solidaridad ante preocupaciones globales.", blanks:["tercera"], tip:"La 3.ª generación (desde el s. XX) promueve la empatía ante problemas como el deterioro del medioambiente." },
+];
+
+const matchData = [
+  {
+    title:"Relaciona cada fecha con su evento histórico",
+    left:  ["1789","1791","1945","1948","1989"],
+    right: ["Convención sobre los Derechos del Niño","Declaración Universal de Derechos Humanos","Fundación de la ONU","Declaración de los Derechos del Hombre","Declaración de los Derechos de la Mujer"],
+    pairs: {0:3, 1:4, 2:2, 3:1, 4:0}
+  },
+  {
+    title:"Une cada personaje con su aportación",
+    left:  ["Olympe de Gouges","Eleanor Roosevelt","Betty Friedan","Lucretia Mott","René Cassin"],
+    right: ["3.ª ola feminista – identidad sexual","Jurista que redactó la Declaración Universal","Declaración de los Derechos de la Mujer (1791)","2.ª ola – lucha por el voto femenino","Presidió la comisión de la ONU para los DD.HH."],
+    pairs: {0:2, 1:4, 2:0, 3:3, 4:1}
+  },
+  {
+    title:"Relaciona cada concepto con su definición",
+    left:  ["Estado de bienestar","Hacienda","Impuesto directo","Impuesto indirecto","COP"],
+    right: ["Se aplica a los productos que compramos","Conferencia de las Partes sobre el clima","Grava la capacidad económica del contribuyente","Sistema que promueve la igualdad de oportunidades","Agencia tributaria que recauda fondos para el Estado"],
+    pairs: {0:3, 1:4, 2:2, 3:0, 4:1}
+  },
+];
+
+// ══════════════════════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════════════════════
+let mode, questions, qIndex, score, answered;
+let matchState = {};
+
+function shuffle(arr) { return [...arr].sort(()=>Math.random()-.5); }
+
+// ══════════════════════════════════════════════════════
+//  NAVIGATION
+// ══════════════════════════════════════════════════════
+function goHome() {
+  document.getElementById('mode-screen').style.display = '';
+  document.getElementById('game-area').style.display = 'none';
+  document.getElementById('result-screen').style.display = 'none';
+}
+
+function restartMode() { startMode(mode); }
+
+function startMode(m) {
+  mode = m;
+  score = 0;
+  qIndex = 0;
+  answered = false;
+
+  if (m === 'quiz')       questions = shuffle(quizData).slice(0, 12);
+  else if (m === 'truefalse') questions = shuffle(tfData).slice(0, 10);
+  else if (m === 'fill')  questions = shuffle(fillData).slice(0, 8);
+  else if (m === 'match') questions = shuffle(matchData);
+
+  document.getElementById('mode-screen').style.display = 'none';
+  document.getElementById('result-screen').style.display = 'none';
+  document.getElementById('game-area').style.display = 'block';
+  updateScore();
+  renderQuestion();
+}
+
+function updateScore() {
+  document.getElementById('score-display').textContent = `⭐ ${score}`;
+  const pct = questions.length ? (qIndex / questions.length * 100) : 0;
+  document.getElementById('progress-bar').style.width = pct + '%';
+}
+
+// ══════════════════════════════════════════════════════
+//  RENDER DISPATCHER
+// ══════════════════════════════════════════════════════
+function renderQuestion() {
+  if (qIndex >= questions.length) { showResult(); return; }
+  updateScore();
+  if (mode === 'quiz')       renderQuiz();
+  else if (mode === 'truefalse') renderTF();
+  else if (mode === 'fill')  renderFill();
+  else if (mode === 'match') renderMatch();
+}
+
+function badgeHTML(label, color='var(--green)') {
+  return `<span class="q-badge" style="background:${color}">${label}</span>`;
+}
+
+// ══════════════════════════════════════════════════════
+//  QUIZ
+// ══════════════════════════════════════════════════════
+function renderQuiz() {
+  const q = questions[qIndex];
+  const icons = ['🅐','🅑','🅒','🅓'];
+  const html = `
+    <div class="q-card">
+      ${badgeHTML(`Pregunta ${qIndex+1} / ${questions.length}`)}
+      <div class="q-text">${q.q}</div>
+      <div class="options" id="opts">
+        ${q.opts.map((o,i)=>`
+          <button class="opt" onclick="answerQuiz(${i})" id="opt-${i}">
+            <span class="opt-icon">${icons[i]}</span> ${o}
+          </button>`).join('')}
+      </div>
+      <div id="feedback"></div>
+      <button id="next-btn" onclick="nextQ()">Siguiente →</button>
+    </div>`;
+  document.getElementById('question-container').innerHTML = html;
+}
+
+function answerQuiz(i) {
+  if (answered) return;
+  answered = true;
+  const q = questions[qIndex];
+  document.querySelectorAll('.opt').forEach(b => b.disabled = true);
+  const correct = q.ans;
+  document.getElementById(`opt-${correct}`).classList.add('correct');
+  const isOk = (i === correct);
+  if (!isOk) document.getElementById(`opt-${i}`).classList.add('wrong');
+  else score++;
+  const fb = document.getElementById('feedback');
+  fb.innerHTML = `<div class="feedback-box ${isOk?'ok':'fail'}">
+    ${isOk ? '✅ ¡Correcto!' : '❌ Incorrecto.'} ${q.tip}
+  </div>`;
+  document.getElementById('next-btn').style.display = 'block';
+}
+
+// ══════════════════════════════════════════════════════
+//  TRUE / FALSE
+// ══════════════════════════════════════════════════════
+function renderTF() {
+  const q = questions[qIndex];
+  const html = `
+    <div class="q-card">
+      ${badgeHTML(`Verdadero / Falso ${qIndex+1}/${questions.length}`, 'var(--pink)')}
+      <div class="q-text">"${q.stmt}"</div>
+      <div class="tf-btns">
+        <button class="tf-btn true-btn" onclick="answerTF(true)" id="tf-true">✅ Verdadero</button>
+        <button class="tf-btn false-btn" onclick="answerTF(false)" id="tf-false">❌ Falso</button>
+      </div>
+      <div id="feedback"></div>
+      <button id="next-btn" onclick="nextQ()">Siguiente →</button>
+    </div>`;
+  document.getElementById('question-container').innerHTML = html;
+}
+
+function answerTF(choice) {
+  if (answered) return;
+  answered = true;
+  const q = questions[qIndex];
+  document.getElementById('tf-true').disabled = true;
+  document.getElementById('tf-false').disabled = true;
+  const isOk = (choice === q.ans);
+  if (isOk) score++;
+  const fb = document.getElementById('feedback');
+  fb.innerHTML = `<div class="feedback-box ${isOk?'ok':'fail'}" style="margin-top:.8rem">
+    ${isOk ? '✅ ¡Correcto!' : `❌ Es ${q.ans ? 'VERDADERO' : 'FALSO'}.`} ${q.tip}
+  </div>`;
+  document.getElementById('next-btn').style.display = 'block';
+}
+
+// ══════════════════════════════════════════════════════
+//  FILL IN THE BLANK
+// ══════════════════════════════════════════════════════
+function renderFill() {
+  const q = questions[qIndex];
+  const inputs = q.blanks.map((_,i) =>
+    `<input class="fill-input" id="fill-${i}" placeholder="Escribe aquí..." />`
+  ).join('');
+  const html = `
+    <div class="q-card">
+      ${badgeHTML(`Completa ${qIndex+1}/${questions.length}`, 'var(--blue)')}
+      <div class="q-text">${q.sentence}</div>
+      ${inputs}
+      <button id="check-fill-btn" onclick="checkFill()">Comprobar ✔</button>
+      <div id="feedback"></div>
+      <button id="next-btn" onclick="nextQ()">Siguiente →</button>
+    </div>`;
+  document.getElementById('question-container').innerHTML = html;
+  document.getElementById(`fill-0`).focus();
+}
+
+function checkFill() {
+  if (answered) return;
+  const q = questions[qIndex];
+  let allOk = true;
+  q.blanks.forEach((correct, i) => {
+    const inp = document.getElementById(`fill-${i}`);
+    const val = inp.value.trim().toLowerCase();
+    const ok = val === correct.toLowerCase() ||
+               correct.toLowerCase().split('/').some(c => val === c.trim());
+    inp.style.borderColor = ok ? '#4CAF50' : '#EF5350';
+    if (!ok) allOk = false;
+  });
+  if (!allOk) {
+    document.getElementById('feedback').innerHTML =
+      `<div class="feedback-box fail">❌ Revisa tus respuestas. Pista: ${q.tip}</div>`;
+    return;
+  }
+  answered = true;
+  score++;
+  document.getElementById('check-fill-btn').disabled = true;
+  document.getElementById('feedback').innerHTML =
+    `<div class="feedback-box ok">✅ ¡Perfecto! ${q.tip}</div>`;
+  document.getElementById('next-btn').style.display = 'block';
+}
+
+// ══════════════════════════════════════════════════════
+//  MATCH
+// ══════════════════════════════════════════════════════
+function renderMatch() {
+  const q = questions[qIndex];
+  matchState = { selected: null, side: null, matched: {}, attempts: 0, maxScore: q.left.length };
+
+  const rightShuffled = shuffle(q.right.map((r,i)=>({r,i})));
+  const rightMap = {}; // display index -> original index
+  rightShuffled.forEach((item, di) => { rightMap[di] = item.i; });
+
+  const lHtml = q.left.map((l,i) =>
+    `<div class="match-item" id="left-${i}" onclick="selectMatch('left',${i})">${l}</div>`
+  ).join('');
+  const rHtml = rightShuffled.map((item,di) =>
+    `<div class="match-item" id="right-${di}" onclick="selectMatch('right',${di})">${item.r}</div>`
+  ).join('');
+
+  const html = `
+    <div class="q-card">
+      ${badgeHTML(`Une con flechas ${qIndex+1}/${questions.length}`, 'var(--orange)')}
+      <div class="q-text">${q.title}</div>
+      <p class="match-instructions">Haz clic en un elemento de la izquierda y luego en su pareja de la derecha.</p>
+      <div class="match-grid">
+        <div>
+          <div class="match-col-title">Concepto</div>
+          <div style="display:flex;flex-direction:column;gap:.5rem">${lHtml}</div>
+        </div>
+        <div>
+          <div class="match-col-title">Definición / Evento</div>
+          <div style="display:flex;flex-direction:column;gap:.5rem">${rHtml}</div>
+        </div>
+      </div>
+      <div id="feedback" style="margin-top:.8rem"></div>
+      <button id="next-btn" onclick="nextQ()">Siguiente →</button>
+    </div>`;
+  document.getElementById('question-container').innerHTML = html;
+  matchState.rightMap = rightMap;
+  matchState.q = q;
+}
+
+function selectMatch(side, idx) {
+  const q = matchState.q;
+  const id = `${side}-${idx}`;
+  const el = document.getElementById(id);
+  if (!el || el.classList.contains('matched-ok')) return;
+
+  if (matchState.selected === null) {
+    // First selection
+    matchState.selected = idx;
+    matchState.side = side;
+    document.querySelectorAll('.match-item').forEach(e => e.classList.remove('selected'));
+    el.classList.add('selected');
+  } else {
+    // Second selection – must be opposite side
+    if (matchState.side === side) {
+      document.querySelectorAll('.match-item').forEach(e => e.classList.remove('selected'));
+      matchState.selected = idx;
+      matchState.side = side;
+      el.classList.add('selected');
+      return;
+    }
+
+    let leftIdx  = matchState.side === 'left' ? matchState.selected : idx;
+    let rightDi  = matchState.side === 'right' ? matchState.selected : idx;
+    let rightOrigIdx = matchState.rightMap[rightDi];
+    const correct = q.pairs[leftIdx] === rightOrigIdx;
+
+    const leftEl  = document.getElementById(`left-${leftIdx}`);
+    const rightEl = document.getElementById(`right-${rightDi}`);
+
+    matchState.attempts++;
+    document.querySelectorAll('.match-item').forEach(e => e.classList.remove('selected'));
+
+    if (correct) {
+      leftEl.classList.add('matched-ok');
+      rightEl.classList.add('matched-ok');
+      matchState.matched[leftIdx] = true;
+
+      if (Object.keys(matchState.matched).length === q.left.length) {
+        // All matched
+        const perfect = matchState.attempts === q.left.length;
+        score += perfect ? 2 : 1;
+        document.getElementById('feedback').innerHTML =
+          `<div class="feedback-box ok">✅ ¡Todo correcto! ${perfect ? '¡Sin errores! +2 puntos' : '+1 punto'}</div>`;
+        document.getElementById('next-btn').style.display = 'block';
+        answered = true;
+      }
+    } else {
+      leftEl.classList.add('matched-fail');
+      rightEl.classList.add('matched-fail');
+      setTimeout(() => {
+        leftEl.classList.remove('matched-fail');
+        rightEl.classList.remove('matched-fail');
+      }, 700);
+      document.getElementById('feedback').innerHTML =
+        `<div class="feedback-box fail" style="padding:.5rem .9rem;font-size:.85rem">❌ No coinciden. Inténtalo de nuevo.</div>`;
+    }
+
+    matchState.selected = null;
+    matchState.side = null;
+  }
+}
+
+// ══════════════════════════════════════════════════════
+//  NEXT / RESULT
+// ══════════════════════════════════════════════════════
+function nextQ() {
+  qIndex++;
+  answered = false;
+  renderQuestion();
+}
+
+function showResult() {
+  document.getElementById('game-area').style.display = 'none';
+  document.getElementById('result-screen').style.display = 'block';
+  const maxScore = mode === 'match' ? questions.length * 2 : questions.length;
+  const pct = Math.round(score / maxScore * 100);
+  let emoji, title, msg;
+  if (pct >= 90)      { emoji='🏆'; title='¡Sobresaliente!'; msg='¡Dominas el tema! Estás listo para el examen.'; }
+  else if (pct >= 70) { emoji='🌟'; title='¡Muy bien!'; msg='Casi perfecto. Repasa los puntos donde fallaste.'; }
+  else if (pct >= 50) { emoji='👍'; title='¡Bien!'; msg='Vas por buen camino. Sigue practicando.'; }
+  else                { emoji='📚'; title='Sigue estudiando'; msg='No pasa nada, repasa el resumen y vuelve a intentarlo.'; }
+
+  document.getElementById('res-emoji').textContent = emoji;
+  document.getElementById('res-title').textContent = title;
+  document.getElementById('res-score').textContent = `${score} / ${maxScore}`;
+  document.getElementById('res-msg').textContent = msg;
+}
+</script>
+</body>
+</html>
